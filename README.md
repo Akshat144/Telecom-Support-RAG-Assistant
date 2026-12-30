@@ -1,126 +1,98 @@
-# RAG Telecom Chatbot
+# Telecom Support RAG Assistant
 
-A Retrieval-Augmented Generation (RAG) customer care chatbot for telecom support. It answers questions about mobile connectivity, billing, SIM issues, and roaming by retrieving relevant context from three knowledge sources and generating responses with Qwen3-32B via Groq.
+A Retrieval-Augmented Generation (RAG) customer care chatbot for telecom support. It answers questions about mobile connectivity, billing, SIM issues, and roaming by retrieving relevant context from three knowledge sources and streaming responses with `qwen/qwen3-32b` via [Groq](https://groq.com).
+
+Built with **React + Vite** and **Cloudflare Pages Functions** for fast, always-on edge hosting with zero sleep/reload cycles.
 
 ## Architecture
 
 ```
-User question
+User question (React + Vite UI)
      │
      ▼
-Merged Retriever (top-k from each store)
-  ├── ChromaDB · faq        (FAQ entries from CSV)
-  ├── ChromaDB · tickets    (resolved support tickets from SQLite)
-  └── ChromaDB · guides     (PDF guide chunks)
+POST /api/chat  (Cloudflare Pages Function)
      │
      ▼
-ChatPromptTemplate → Qwen3-32B (Groq) → Answer
+BM25 Edge Retriever (top-3 from each collection)
+  ├── faq      (25 FAQ entries from data/faq.csv)
+  ├── tickets  (19 resolved support tickets from data/tickets.db)
+  └── guides   (37 PDF guide chunks from data/telecom_guide.pdf)
+     │
+     ▼
+System Prompt + Context → qwen/qwen3-32b (Groq SSE stream) → Answer + Citations
 ```
-
-**Embedding model:** `sentence-transformers/all-MiniLM-L6-v2` (runs locally via HuggingFace)  
-**LLM:** `qwen/qwen3-32b` served by [Groq](https://groq.com)
 
 ## Project Structure
 
 ```
-rag-telecom-chatbot/
-├── app.py              # Streamlit web UI
-├── main.py             # CLI entry point
-├── rag_chain.py        # Builds the LangChain RAG chain
-├── retriever.py        # Merges the three Chroma retrievers
-├── ingest_faq.py       # Loads data/faq.csv → Chroma 'faq' collection
-├── ingest_tickets.py   # Loads data/tickets.db → Chroma 'tickets' collection
-├── ingest_pdf.py       # Loads data/telecom_guide.pdf → Chroma 'guides' collection
+Telecom-Support-RAG-Assistant/
+├── web/
+│   ├── src/
+│   │   ├── App.tsx                 # Main chat app and SSE streaming client
+│   │   ├── index.css               # Theme and responsive layout
+│   │   ├── types.ts                # Shared message and source types
+│   │   ├── data/samples.ts         # One-click sample support questions
+│   │   └── components/
+│   │       ├── Hero.tsx            # Terminal-chrome hero and feature strip
+│   │       ├── Sidebar.tsx         # Collapsible sidebar with sample prompts
+│   │       └── MessageBubble.tsx   # Markdown replies, copy button, citations
+│   ├── functions/
+│   │   ├── api/chat.ts             # Cloudflare Pages Function (/api/chat)
+│   │   ├── lib/retriever.ts        # Edge BM25 retriever across 3 collections
+│   │   └── data/knowledge.json     # Pre-exported static knowledge bundle
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── tsconfig.functions.json
+│   ├── vite.config.ts
+│   └── .dev.vars.example
+├── scripts/
+│   └── export_knowledge.py         # Exports data/ → web/functions/data/knowledge.json
 ├── data/
-│   ├── faq.csv             # FAQ question/answer pairs
-│   ├── tickets.db          # SQLite database of resolved support tickets
-│   ├── telecom_guide.pdf   # Telecom user guide (chunked at ingest)
-│   ├── seed_tickets.py     # Script to seed the tickets database
-│   └── generate_pdf.py     # Script to generate the telecom guide PDF
-├── chroma_store/       # Persisted Chroma vector database (created at ingest)
-├── pyproject.toml
-├── uv.lock
-└── .env.example
+│   ├── faq.csv                     # FAQ question/answer pairs
+│   ├── tickets.db                  # SQLite database of resolved support tickets
+│   ├── telecom_guide.pdf           # Telecom user guide
+│   ├── seed_tickets.py             # Script to seed the tickets database
+│   └── generate_pdf.py             # Script to regenerate the telecom guide PDF
+└── README.md
 ```
 
 ## Prerequisites
 
-- Python 3.11+
-- [uv](https://docs.astral.sh/uv/) (recommended) or pip
+- Node.js 18+
 - A [Groq API key](https://console.groq.com)
-- A [HuggingFace token](https://huggingface.co/settings/tokens) (for downloading the embedding model)
+- [uv](https://docs.astral.sh/uv/) or Python 3.11+ with `pypdf` (only needed when updating `data/`)
 
-## Setup
-
-**1. Clone and install dependencies**
+## Local Development
 
 ```bash
-git clone <repo-url>
-cd rag-telecom-chatbot
-uv sync          # or: pip install -e .
+cd web
+cp .dev.vars.example .dev.vars   # add your GROQ_API_KEY
+npm install
+npm run build
+npm run pages:dev                 # serves UI + /api/chat on http://localhost:8788
 ```
 
-**2. Configure environment variables**
+## Deploying to Cloudflare Pages
+
+1. Connect this GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create → Pages**.
+2. Set the build settings:
+   - **Root directory:** `web`
+   - **Framework preset:** `Vite`
+   - **Build command:** `npm run build`
+   - **Build output directory:** `dist`
+3. Under **Settings → Environment variables**, add `GROQ_API_KEY` as a secret.
+4. Deploy — Cloudflare automatically serves both the static Vite bundle and the `/api/chat` Pages Function.
+
+## Updating the Knowledge Base
+
+Whenever `data/faq.csv`, `data/tickets.db`, or `data/telecom_guide.pdf` changes, regenerate the bundled JSON and push:
 
 ```bash
-cp .env.example .env
-```
-
-Edit `.env` and fill in your keys:
-
-```
-GROQ_API_KEY=your_groq_api_key_here
-HF_TOKEN=your_huggingface_token_here
-```
-
-**3. Ingest data into Chroma**
-
-Run the three ingestion scripts once to build the vector store:
-
-```bash
-python ingest_faq.py
-python ingest_tickets.py
-python ingest_pdf.py
-```
-
-Each script embeds the source data and persists it to `chroma_store/`. Re-run a script only when its source data changes.
-
-## Running the App
-
-**Streamlit web UI**
-
-```bash
-streamlit run app.py
-```
-
-Opens at `http://localhost:8501`. The sidebar has one-click sample questions and a button to clear the conversation history.
-
-**CLI**
-
-```bash
-python main.py
-```
-
-Interactive prompt — type a question and press Enter. Type `quit` to exit.
-
-## Data Sources
-
-| Collection | Source file | Granularity |
-|---|---|---|
-| `faq` | `data/faq.csv` | 1 document per FAQ row |
-| `tickets` | `data/tickets.db` | 1 document per resolved ticket |
-| `guides` | `data/telecom_guide.pdf` | Chunks of 600 chars with 100-char overlap |
-
-The retriever fetches the top 3 results from each collection (9 context documents total) for every query.
-
-## Regenerating Seed Data
-
-```bash
-# Seed the SQLite ticket database
+# Optional: regenerate seed data
 python data/seed_tickets.py
-
-# Regenerate the PDF guide
 python data/generate_pdf.py
-```
 
-After regenerating, re-run the corresponding ingest script.
+# Export to web/functions/data/knowledge.json
+uv run --no-project --with pypdf python3 scripts/export_knowledge.py
+```
