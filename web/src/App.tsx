@@ -179,25 +179,17 @@ export default function App() {
       />
 
       <div className="main-area">
-        <header className="topbar">
-          <div className="topbar-left">
-            <button
-              type="button"
-              className="menu-btn"
-              onClick={() => setSidebarOpen((open) => !open)}
-              aria-label="Toggle sidebar"
-              title="Toggle sidebar"
-            >
-              <PanelLeft size={16} />
-            </button>
-            <span className="topbar-label">telecom-support · gemini-helium</span>
-          </div>
-
-          <span className="status-pill">
-            <span className="status-dot" />
-            Edge Ready
-          </span>
-        </header>
+        {!sidebarOpen && (
+          <button
+            type="button"
+            className="menu-btn floating"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open sidebar"
+            title="Open sidebar"
+          >
+            <PanelLeft size={16} />
+          </button>
+        )}
 
         <main className="scroll-container">
           <div className="content-inner">
