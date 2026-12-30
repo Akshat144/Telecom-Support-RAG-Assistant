@@ -13,7 +13,7 @@
   --accent-grad-start: #f6ca2e;
   --accent-grad-end: #f2b929;
   --danger: #ff6b6b;
-  --sidebar-width: 300px;
+  --sidebar-width: 316px;
 }
 
 *,
@@ -100,10 +100,10 @@ input {
 
 .sb-caption {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   color: var(--muted);
   letter-spacing: 0.01em;
-  margin: 0.16rem 0 0;
+  margin: 0.2rem 0 0;
   white-space: nowrap;
 }
 
@@ -112,8 +112,8 @@ input {
   border: 1px solid var(--border);
   color: var(--muted-light);
   border-radius: 7px;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -130,28 +130,28 @@ input {
 .sb-divider {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 0.55rem 0;
+  margin: 0.7rem 0;
 }
 
 .sb-eyebrow {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--accent);
-  margin: 0 0 0.12rem;
+  margin: 0 0 0.2rem;
 }
 
 .sb-subtext {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--muted);
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.65rem;
 }
 
 .sample-list {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.46rem;
 }
 
 .sample-btn {
@@ -159,17 +159,17 @@ input {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
   color: var(--text);
-  border-radius: 7px;
-  padding: 0.38rem 0.6rem;
+  border-radius: 8px;
+  padding: 0.48rem 0.7rem;
   text-align: left;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  line-height: 1.28;
+  font-size: 0.74rem;
+  line-height: 1.46;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   display: flex;
   align-items: flex-start;
-  gap: 0.35rem;
+  gap: 0.42rem;
 }
 
 .sample-btn::before {
@@ -196,7 +196,7 @@ input {
 
 .sb-footer {
   margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.45rem;
 }
 
 .clear-btn {
@@ -205,14 +205,14 @@ input {
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text);
   border-radius: 8px;
-  padding: 0.5rem 0.75rem;
+  padding: 0.56rem 0.85rem;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.42rem;
   transition: all 0.15s ease;
 }
 
