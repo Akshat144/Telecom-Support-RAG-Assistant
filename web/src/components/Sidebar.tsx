@@ -23,7 +23,7 @@ export function Sidebar({
           <p className="sb-title">
             Telecom <span>Support</span>
           </p>
-          <p className="sb-caption">RAG assistant · powered by Groq</p>
+          <p className="sb-caption">RAG assistant · powered by Gemini</p>
         </div>
         <button
           type="button"

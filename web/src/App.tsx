@@ -190,7 +190,7 @@ export default function App() {
             >
               <PanelLeft size={16} />
             </button>
-            <span className="topbar-label">telecom-support · qwen3-32b</span>
+            <span className="topbar-label">telecom-support · gemini-helium</span>
           </div>
 
           <span className="status-pill">

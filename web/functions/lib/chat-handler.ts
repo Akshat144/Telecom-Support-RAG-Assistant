@@ -1,8 +1,11 @@
 import { formatDocs, retrieveContext, type KnowledgeDoc } from './retriever';
 
 export interface ChatEnv {
-  GROQ_API_KEY: string;
+  GEMINI_API_KEY: string;
 }
+
+const GEMINI_MODEL = 'gemini-helium';
+const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions?alt=sse';
 
 const SYSTEM_PROMPT = `You are a helpful and professional telecom customer care assistant.
 Your job is to help customers resolve technical issues with their mobile service.
@@ -36,9 +39,9 @@ function jsonError(message: string, status: number): Response {
 }
 
 export async function handleChatRequest(request: Request, env: ChatEnv): Promise<Response> {
-  if (!env.GROQ_API_KEY) {
+  if (!env.GEMINI_API_KEY) {
     return jsonError(
-      'GROQ_API_KEY is not configured. Add it in Cloudflare environment variables/secrets (or web/.dev.vars locally).',
+      'GEMINI_API_KEY is not configured. Add it in Cloudflare environment variables/secrets (or web/.dev.vars locally).',
       500
     );
   }
@@ -57,29 +60,27 @@ export async function handleChatRequest(request: Request, env: ChatEnv): Promise
 
   const docs = retrieveContext(question, 3, 3, 3);
   const formattedContext = formatDocs(docs);
-  const systemMessage = SYSTEM_PROMPT.replace('{context}', formattedContext);
+  const systemInstruction = SYSTEM_PROMPT.replace('{context}', formattedContext);
 
-  const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const geminiResponse = await fetch(GEMINI_ENDPOINT, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${env.GROQ_API_KEY}`,
+      'x-goog-api-key': env.GEMINI_API_KEY,
       'Content-Type': 'application/json',
+      'Api-Revision': '2026-05-20',
     },
     body: JSON.stringify({
-      model: 'qwen/qwen3-32b',
-      temperature: 0,
-      reasoning_format: 'parsed',
+      model: GEMINI_MODEL,
+      system_instruction: systemInstruction,
+      input: question,
       stream: true,
-      messages: [
-        { role: 'system', content: systemMessage },
-        { role: 'user', content: question },
-      ],
+      store: false,
     }),
   });
 
-  if (!groqResponse.ok || !groqResponse.body) {
-    const errText = await groqResponse.text().catch(() => 'Unknown upstream error');
-    return jsonError(`Groq API error (${groqResponse.status}): ${errText}`, 502);
+  if (!geminiResponse.ok || !geminiResponse.body) {
+    const errText = await geminiResponse.text().catch(() => 'Unknown upstream error');
+    return jsonError(`Gemini API error (${geminiResponse.status}): ${errText}`, 502);
   }
 
   const encoder = new TextEncoder();
@@ -94,7 +95,7 @@ export async function handleChatRequest(request: Request, env: ChatEnv): Promise
       // Send retrieved sources immediately so the UI can display citations
       send({ type: 'sources', sources: docs.map(toSourceSummary) });
 
-      const reader = groqResponse.body!.getReader();
+      const reader = geminiResponse.body!.getReader();
       let buffer = '';
 
       try {
@@ -114,11 +115,14 @@ export async function handleChatRequest(request: Request, env: ChatEnv): Promise
 
             try {
               const parsed = JSON.parse(data) as {
-                choices?: Array<{ delta?: { content?: string } }>;
+                event_type?: string;
+                delta?: { type?: string; text?: string };
+                error?: { message?: string };
               };
-              const token = parsed.choices?.[0]?.delta?.content;
-              if (token) {
-                send({ type: 'token', text: token });
+              if (parsed.event_type === 'step.delta' && parsed.delta?.type === 'text' && parsed.delta.text) {
+                send({ type: 'token', text: parsed.delta.text });
+              } else if (parsed.error?.message) {
+                send({ type: 'error', message: parsed.error.message });
               }
             } catch {
               // Ignore malformed partial SSE frames
