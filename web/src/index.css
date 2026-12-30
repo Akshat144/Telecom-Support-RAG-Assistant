@@ -63,10 +63,16 @@ input {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: 1rem 1rem 0.9rem;
+  padding: 0.85rem 0.9rem 0.75rem;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   transition: transform 0.22s ease, margin-left 0.22s ease;
   z-index: 40;
+}
+
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-closed .sidebar {
@@ -77,12 +83,12 @@ input {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .sb-title {
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   letter-spacing: -0.02em;
   color: #f2f2ef;
   margin: 0;
@@ -94,10 +100,11 @@ input {
 
 .sb-caption {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.69rem;
+  font-size: 0.65rem;
   color: var(--muted);
-  letter-spacing: 0.02em;
-  margin: 0.2rem 0 0;
+  letter-spacing: 0.01em;
+  margin: 0.16rem 0 0;
+  white-space: nowrap;
 }
 
 .sb-close-btn {
@@ -105,8 +112,8 @@ input {
   border: 1px solid var(--border);
   color: var(--muted-light);
   border-radius: 7px;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -123,28 +130,28 @@ input {
 .sb-divider {
   border: none;
   border-top: 1px solid var(--border);
-  margin: 0.75rem 0;
+  margin: 0.55rem 0;
 }
 
 .sb-eyebrow {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.66rem;
+  font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--accent);
-  margin: 0 0 0.15rem;
+  margin: 0 0 0.12rem;
 }
 
 .sb-subtext {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--muted);
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.45rem;
 }
 
 .sample-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.28rem;
 }
 
 .sample-btn {
@@ -152,17 +159,17 @@ input {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
   color: var(--text);
-  border-radius: 8px;
-  padding: 0.46rem 0.65rem;
+  border-radius: 7px;
+  padding: 0.38rem 0.6rem;
   text-align: left;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.71rem;
-  line-height: 1.32;
+  font-size: 0.68rem;
+  line-height: 1.28;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   display: flex;
   align-items: flex-start;
-  gap: 0.38rem;
+  gap: 0.35rem;
 }
 
 .sample-btn::before {
@@ -189,7 +196,7 @@ input {
 
 .sb-footer {
   margin-top: auto;
-  padding-top: 0.5rem;
+  padding-top: 0.35rem;
 }
 
 .clear-btn {
@@ -198,14 +205,14 @@ input {
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--text);
   border-radius: 8px;
-  padding: 0.65rem 0.85rem;
+  padding: 0.5rem 0.75rem;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   transition: all 0.15s ease;
 }
 
@@ -264,8 +271,14 @@ input {
 .scroll-container {
   flex: 1;
   overflow-y: auto;
-  padding: 2rem 1.5rem 1.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 1.15rem 1.5rem 0.65rem;
   scroll-behavior: smooth;
+}
+
+.scroll-container::-webkit-scrollbar {
+  display: none;
 }
 
 .content-inner {
@@ -273,7 +286,7 @@ input {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.9rem;
 }
 
 /* ── Hero ───────────────────────────────────────────────────────────── */
@@ -289,7 +302,7 @@ input {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.65rem 1.1rem;
+  padding: 0.52rem 1rem;
   background: var(--surface-elevated);
   border-bottom: 1px solid var(--border);
 }
@@ -306,30 +319,30 @@ input {
   font-size: 0.7rem;
   color: var(--muted-light);
   background: rgba(255, 255, 255, 0.05);
-  padding: 0.25rem 0.65rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 6px;
 }
 
 .hero-body {
-  padding: 2.35rem 2.2rem 2.55rem;
+  padding: 1.5rem 1.85rem 1.65rem;
 }
 
 .hero-eyebrow {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   color: var(--accent);
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.55rem;
 }
 
 .hero h1 {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  font-size: clamp(2rem, 4vw, 3.05rem);
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
   color: var(--text-bright);
-  margin: 0 0 0.9rem;
+  margin: 0 0 0.6rem;
 }
 
 .hero h1 mark {
@@ -343,40 +356,40 @@ input {
   max-width: 660px;
   margin: 0;
   color: var(--muted-light);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 0.94rem;
+  line-height: 1.5;
 }
 
 /* ── Feature Strip ──────────────────────────────────────────────────── */
 .feature-strip {
   background: linear-gradient(135deg, var(--accent-grad-start) 0%, var(--accent-grad-end) 100%);
   border-radius: 14px;
-  padding: 1.15rem;
+  padding: 0.85rem;
 }
 
 .metric-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.8rem;
+  gap: 0.7rem;
 }
 
 .info-card {
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 10px;
-  padding: 0.95rem 1rem;
+  padding: 0.72rem 0.9rem;
 }
 
 .info-card .icon {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 7px;
   background: #0b0b0c;
   color: var(--accent);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.42rem;
 }
 
 .info-card strong {
